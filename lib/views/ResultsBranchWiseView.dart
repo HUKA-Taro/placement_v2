@@ -71,6 +71,7 @@ class _ResultsBranchWiseViewState extends State<ResultsBranchWiseView> {
     return Column(
       children: [
         _searchBar(),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), child: Text('Total offers: ${branchResults.fold<int>(0, (sum, row) => sum + (int.tryParse(row.selected) ?? 0))} · Showing ${filtered.length} of ${branchResults.length}')),
         Expanded(
           child: filtered.isEmpty
               ? Center(

@@ -4,51 +4,55 @@ Placement V2 is an unofficial, substantially modified Android app based on [IMG'
 
 This fork keeps the Channel i placement workflow and adds focused result search, student profile links, custom result alerts, backend status, and supported-version checks.
 
+Placement V2 can be installed alongside IMG's original Placement and Internship app from the Play Store. They are separate apps and keep their data independently.
+
 ## What the app includes
 
 ### Placement and application features
 
 - Browse placement and internship profiles, review role details and eligibility, and apply through Channel i.
-- Review your application status and deadlines in the app.
-- Browse placement results by company or by branch, and choose the relevant year, placement or internship results, and sort order.
+- Review your application status and available calendar information in the app.
+- Browse placement results by company or branch, and choose the academic year and Placement or Internship results.
 
 ### Result search and student profiles
 
 - Search by company in the company-wise results list, or by branch in the branch-wise results list.
-- Within a company result, search student names or branches. Within a branch result, search student names or companies.
-- On an individual result page, use the link button in the top bar to enable student profile links. Eligible student names become links; tap a name to open that student's Channel i profile in the browser. Turn the link button off to disable these taps.
-
-Profile links depend on the result entry containing a usable enrollment number. Channel i may ask you to sign in in the browser before showing a profile.
+- Search within an individual result by student name and the corresponding branch or company. The search field remains available while scrolling.
+- Sort results alphabetically A–Z or Z–A, or by date added.
+- Result overview pages show offer totals and the number of matching entries where available.
+- Use the profile-link control on an individual result page to make eligible student names open their Channel i profiles in a browser. A usable enrollment number must be present, and the browser may ask you to sign in to Channel i.
+- Use the CGPA control to show each student's latest CGPA and semester, with a separate history button for available semester-wise CGPA and SGPA records. Academic records are cached on the device for seven days.
 
 ### Appearance
 
-- Choose **System**, **Light**, or **Dark** in **Profile > Theme**. System follows your device theme, and Placement remembers your choice.
+- Choose **System**, **Light**, or **Dark** in **Profile > Theme**. System follows the phone's theme. Theme changes are animated, with app bars, system bars, links, and the native launch background adjusted for the selected appearance.
 
 ### Notifications
 
-Open **Notification settings** from **Profile** to manage alerts. The app provides separate switches for **Result updates** and **Deadline changes**; both are enabled by default. Android notification permission is required.
+Open **Profile > Notification settings** to choose which result alerts to receive:
 
-- **Result updates:** The checker can send a push when it detects a new or changed company-wise placement result. The alert can also display while Placement V2 is open.
-- **Deadline changes:** The app has a separate preference and can display a matching push. The current checker release does not detect or send deadline-change alerts, so this alert type will not arrive until the checker adds that support.
-- **Backend status:** The settings page checks the checker's public heartbeat every 30 seconds and reports whether the checker is online and whether the placement results feed is ready. You can refresh the status manually.
-- **Send test notification:** This creates a local Android notification to check that this device can display alerts. It does not test the checker or prove that a remote push was delivered.
+- **Placement results** and **Internship results** have separate switches and are enabled by default. Turn both off to disable result alerts.
+- Android notification permission is required. **Send test notification** creates a local Android notification to check that this phone can display alerts; it does not test remote push delivery.
+- The page checks the custom checker's heartbeat every 30 seconds while open and reports whether it is online and whether the results feed is ready. You can also refresh the status manually.
 
-Automatic result alerts depend on the separate [Channel i checker](https://github.com/HUKA-Taro/channeli-checker) reaching the Channel i feeds and sending through Firebase Cloud Messaging (FCM). If the checker is stopped, cannot reach a feed, or cannot send through Firebase, automatic alerts may be delayed or unavailable. Placement V2 can still be used to browse placement information and results when the checker is offline.
-
-Android may deliver notifications after the app is swiped away from Recents. If Android's app settings are used to force-stop Placement V2, reopen the app to resume notification delivery.
+Automatic result alerts depend on the separate [Channel i checker](https://github.com/HUKA-Taro/channeli-checker) reaching the Channel i results feeds and sending through Firebase Cloud Messaging (FCM). The checker can continue polling a feed even when no users subscribe, unless checking is manually disabled. If the checker or a feed is unavailable, Placement V2 can still browse profiles and results, but alerts may be delayed. Android may deliver notifications after the app is swiped away from Recents; force-stopping the app can prevent delivery until it is reopened.
 
 ### App updates
 
-- On Android startup, the app checks a minimum supported build policy stored in Firestore. If this installation is below the required build, the app asks you to install the required release before continuing. A previously cached policy can be used if Firestore cannot be reached.
-- **Profile** shows the installed app version and lets you check the policy again. When an update is required, the app opens the release APK download; Android asks you to confirm the installation. The app cannot silently install an APK.
+- On startup, the app checks a minimum supported build policy stored in Firestore. If the installed build is below the required minimum, the app asks you to install the required release before continuing. A cached policy can be used if Firestore cannot be reached.
+- **Profile** shows the installed version and lets you check again. When an update is required, the app opens the release APK download and Android asks you to confirm installation. Android does not allow the app to install an APK silently.
 
-The version policy and APK download link must be kept current when a release is published. The update flow depends on the Firestore policy being available and the release APK being downloadable.
+The Firestore version policy and release APK link must be kept current for this update flow to work.
 
-## Install
+## Install on Android
 
-1. Download the signed Android APK from the [GitHub Releases](https://github.com/HUKA-Taro/placement_v2/releases) page.
-2. Open the APK on your Android phone and approve installation if prompted.
+1. Open the [Placement V2 Releases](https://github.com/HUKA-Taro/placement_v2/releases) page and download the APK asset from the latest release.
+2. Open the downloaded APK. If Android asks, allow your browser or file manager to install unknown apps, then return to the APK and install it.
 3. Sign in with your Channel i account and allow notifications if you want alerts.
+
+You do not need to uninstall IMG's Play Store app. Placement V2 is a separate Android app, so both apps can remain installed with separate data and settings.
+
+To update Placement V2, install a newer V2 APK over the existing V2 app. Android requires the same package ID and signing key for an in-place update. If Android reports a signature mismatch, uninstall the old **Placement V2** first, then install the new APK. This clears that V2 app's local data but does not require removing IMG's Play Store app.
 
 ## Build locally
 
@@ -59,7 +63,7 @@ flutter pub get
 flutter build apk --release
 ```
 
-The signed APK is written to `build/app/outputs/flutter-apk/app-release.apk`. Set the app version in `pubspec.yaml` before building. When publishing a release, keep the release tag, APK filename, and app version consistent. Do not commit the local signing key or `android/key.properties`.
+The signed APK is written to `build/app/outputs/flutter-apk/app-release.apk`. Set the app version in `pubspec.yaml` before building. Keep the release tag, APK filename, and app version consistent. Do not commit the local signing key or `android/key.properties`; retain the signing key to publish in-place updates.
 
 ## Credits
 

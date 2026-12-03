@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:jiffy/jiffy.dart';
 
 import '../models/DetailCompanyProfileModel.dart';
-import '../resources/R.dart';
 import '../screens/home/screens_for_apply/bottomModalApplySheet.dart';
 import '../shared/loadingPage.dart';
 import '../viewmodels/CompanyDetailViewModel.dart';
@@ -29,7 +28,7 @@ class CompanyDetailView extends StatelessWidget {
       BuildContext context, CompanyDetailViewModel model, double _width) {
     final companyProfile = model.companyProfile;
     return ColoredBox(
-      color: R.primaryCol,
+      color: Theme.of(context).colorScheme.primary,
       child: SafeArea(
         left: false,
         right: false,
@@ -282,11 +281,11 @@ class CompanyDetailView extends StatelessWidget {
     return Container(
       width: _width * 0.9,
       decoration: BoxDecoration(
-        color: Color(0xFFe6f0ff),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-              color: Color(0xFFd9d9d9),
+              color: Theme.of(context).shadowColor.withValues(alpha: 0.15),
               offset: Offset(0.5, 0.5),
               blurRadius: 3.0,
               spreadRadius: 0.1)
@@ -301,7 +300,7 @@ class CompanyDetailView extends StatelessWidget {
                   child: Text(
                     val.name!,
                     overflow: TextOverflow.clip,
-                    style: const TextStyle(color: Color(0xFF666666)),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   ),
                 ))
             .toList(),

@@ -269,7 +269,7 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
             child: Text(
               Strings.BRANDING,
               style: TextStyle(
-                  color: Colors.blueAccent[200], fontSize: _width * 0.1),
+                  color: Theme.of(context).colorScheme.primary, fontSize: _width * 0.1),
             ),
           ),
         ],
@@ -278,15 +278,15 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
   }
 
   Widget _updateCredit() {
-    return const Column(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text('Updated by',
-            style: TextStyle(color: Colors.blueAccent, fontSize: 12)),
+            style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 12)),
         SizedBox(height: 2),
         Text('HUKA_Taro',
             style: TextStyle(
-                color: Colors.blueAccent, fontWeight: FontWeight.w600)),
+                color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w600)),
       ],
     );
   }

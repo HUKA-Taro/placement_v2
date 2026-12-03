@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../resources/R.dart';
 import '../shared/ErrorWidget.dart';
 import '../shared/loadingPage.dart';
 import '../viewmodels/ResultsCompanyWiseViewModel.dart';
@@ -70,6 +69,7 @@ class _ResultsCompanyWiseViewState extends State<ResultsCompanyWiseView> {
     return Column(
       children: [
         _searchBar(),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), child: Text('Total offers: ${companyResults.fold<int>(0, (sum, row) => sum + (int.tryParse(row.selected) ?? 0))} · Showing ${filtered.length} of ${companyResults.length}')),
         Expanded(
           child: filtered.isEmpty
               ? Center(
@@ -104,7 +104,7 @@ class _ResultsCompanyWiseViewState extends State<ResultsCompanyWiseView> {
                                 filtered[index].selected,
                                 style: TextStyle(
                                     height: 1.85,
-                                    color: R.primaryCol,
+                                    color: Theme.of(context).colorScheme.primary,
                                     fontWeight: FontWeight.bold),
                               )
                             ],

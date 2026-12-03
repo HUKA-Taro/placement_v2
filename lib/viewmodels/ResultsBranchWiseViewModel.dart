@@ -31,12 +31,11 @@ class ResultsBranchWiseViewModel extends BaseViewModel {
 
   Future<void> _populateResults() async {
     setLoading();
-    _branchResults = await _resultService.branchWiseResults(_yearIndex, _internSwitch);
-    if(_sortSwitch == 1) {
-      _branchResults?.sort(
-        (a,b) => a.studentBranchName.compareTo(b.studentBranchName)
-      );
+    _branchResults = (await _resultService.branchWiseResults(_yearIndex, _internSwitch))?.toList();
+    if (_sortSwitch == 1 || _sortSwitch == 2) {
+      _branchResults?.sort((a, b) => (_sortSwitch == 2 ? -1 : 1) * a.studentBranchName.toLowerCase().compareTo(b.studentBranchName.toLowerCase()));
     }
+    if (_sortSwitch == 3) _branchResults = _branchResults?.reversed.toList();
     setIdle();
   }
 }

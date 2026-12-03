@@ -60,7 +60,7 @@ class _AcknowledgementScreenState extends State<AcknowledgementScreen> {
         value: totalBytes != null && totalBytes > 0
             ? bytesDownloaded / totalBytes
             : null,
-        color: R.primaryCol,
+        color: Theme.of(context).colorScheme.primary,
       ),
     );
   }
@@ -161,7 +161,7 @@ class _AcknowledgementScreenState extends State<AcknowledgementScreen> {
               child: ElevatedButton(
                 onPressed: _checked && !_submitting ? _accept : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: R.primaryCol,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
                   foregroundColor: Colors.white,
                   padding: EdgeInsets.symmetric(vertical: 14.0),
                 ),

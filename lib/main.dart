@@ -72,6 +72,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      themeAnimationDuration: const Duration(milliseconds: 350),
+      themeAnimationCurve: Curves.easeInOut,
       navigatorKey: locator<NavigationService>().navigatorKey,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

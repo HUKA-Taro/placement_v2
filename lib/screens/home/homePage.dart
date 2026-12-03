@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../resources/R.dart';
 import '../../views/CandidateDetailsView.dart';
 import '../../views/ResultPageView.dart';
 import '../../views/calendarView.dart';
@@ -55,7 +54,7 @@ class _HomePageState extends State<HomePage>
 
   Widget _homePageScaffold(BuildContext context) {
     return ColoredBox(
-      color: R.primaryCol,
+      color: Theme.of(context).appBarTheme.backgroundColor ?? const Color(0xFF73A1FD),
       child: SafeArea(
         left: false,
         right: false,
@@ -79,8 +78,8 @@ class _HomePageState extends State<HomePage>
                     controller: _tabController,
                     tabs: _bottomTab,
                     indicatorPadding: EdgeInsets.all(5.0),
-                    indicatorColor: R.primaryCol,
-                    labelColor: R.primaryCol,
+                    indicatorColor: Theme.of(context).colorScheme.primary,
+                    labelColor: Theme.of(context).colorScheme.primary,
                     unselectedLabelColor: Colors.grey,
                   ))),
         ),

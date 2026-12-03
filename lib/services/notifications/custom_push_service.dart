@@ -6,8 +6,8 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 class CustomPushService {
   static const topics = {
-    'placement_v2_alerts': 'Result updates',
-    'placement_v2_deadlines': 'Deadline changes',
+    'placement_v2_alerts': 'Placement results',
+    'placement_v2_internship_alerts': 'Internship results',
   };
 
   static bool get supported =>
@@ -41,11 +41,15 @@ class CustomPushService {
   static Future<void> initialize() async {
     if (!supported) return;
     await Firebase.initializeApp();
+    final preferences = await _box();
+    if (!preferences.containsKey('placement_v2_internship_alerts') && preferences.containsKey('placement_v2_alerts')) {
+      await preferences.put('placement_v2_internship_alerts', preferences.get('placement_v2_alerts') ?? true);
+    }
+    try { await FirebaseMessaging.instance.unsubscribeFromTopic('placement_v2_deadlines'); } catch (_) {}
     const notifications = MethodChannel('placement_v2/notifications');
     FirebaseMessaging.onMessage.listen((message) async {
-      final topic = message.data['type'] == 'placement_deadline_change'
-          ? 'placement_v2_deadlines'
-          : 'placement_v2_alerts';
+      if (message.data['type'] == 'placement_deadline_change') return;
+      final topic = message.data['feed'] == 'internship_company' ? 'placement_v2_internship_alerts' : 'placement_v2_alerts';
       try {
         final notification = message.notification;
         if (notification == null || !await enabled(topic)) return;

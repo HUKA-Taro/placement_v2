@@ -140,7 +140,7 @@ class _NotificationSettingsState extends State<NotificationSettings>
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          backgroundColor: R.primaryCol,
+          backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
           foregroundColor: Colors.white,
           centerTitle: true,
           title: const Text('Notification settings'),

@@ -58,9 +58,9 @@ class _BottomSheetFormState extends State<BottomSheetForm> {
             Theme.of(context).primaryColor,
           ),
         ),
-        child: const Text(
+        child: Text(
           'Get Results',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
         ),
         onPressed: () {
           Navigator.pop(

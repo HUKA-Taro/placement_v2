@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../resources/R.dart';
 import '../resources/strings.dart';
 import '../screens/home/screen_for_results/bottomSheetForm.dart';
 import '../viewmodels/ResultPageViewModel.dart';
@@ -62,9 +61,9 @@ class _ResultPageViewState extends State<ResultPageView>
           child: Padding(
             padding: EdgeInsets.fromLTRB(0, 0, 10, 10),
             child: FloatingActionButton(
-              backgroundColor: R.primaryCol,
+              backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
               onPressed: () {
-                showModalBottomSheet<Map<String,int>>(
+                showModalBottomSheet<Map<String, int>>(
                     context: context,
                     isScrollControlled: true,
                     builder: (context) {
@@ -77,7 +76,8 @@ class _ResultPageViewState extends State<ResultPageView>
                       );
                     }).then((value) {
                   if (value != null) {
-                    model.setFields(value['year'], value['type'], value['sort']);
+                    model.setFields(
+                        value['year'], value['type'], value['sort']);
                   }
                 });
               },
@@ -92,40 +92,32 @@ class _ResultPageViewState extends State<ResultPageView>
   }
 
   Widget _resultsView(BuildContext context, ResultPageViewModel model) {
-    return NestedScrollView(
-      controller: model.scrollController,
-      headerSliverBuilder: (BuildContext context, bool boxIsScrolled) {
-        return <Widget>[
-          SliverAppBar(
-            title: Text(Strings.PLACEMENT_YEAR),
-            centerTitle: true,
-            pinned: true,
-            floating: true,
-            forceElevated: boxIsScrolled,
-            bottom: _resultsListPage(context, model),
-          )
-        ];
-      },
-      body: TabBarView(
-        controller: _tabController,
-        physics: NeverScrollableScrollPhysics(),
-        children: <Widget>[
-          ResultsBranchWiseView(
+    return Column(children: [
+      Material(
+          color: Theme.of(context).appBarTheme.backgroundColor,
+          child: Column(children: [
+            const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text('Results',
+                    style: TextStyle(color: Colors.white, fontSize: 20))),
+            _resultsListPage(context, model),
+          ])),
+      Expanded(
+          child: TabBarView(controller: _tabController, children: [
+        ResultsBranchWiseView(
             yearSelector: model.yearSelectionVariable,
             internSwitch: model.resultTypeVariable,
-            sortSwitch: model.sortVariable,
-          ),
-          ResultsCompanyWiseView(
+            sortSwitch: model.sortVariable),
+        ResultsCompanyWiseView(
             yearSelector: model.yearSelectionVariable,
             internSwitch: model.resultTypeVariable,
-            sortSwitch: model.sortVariable,
-          ),
-        ],
-      ),
-    );
+            sortSwitch: model.sortVariable),
+      ])),
+    ]);
   }
 
-  PreferredSizeWidget _resultsListPage(BuildContext context, ResultPageViewModel model) {
+  PreferredSizeWidget _resultsListPage(
+      BuildContext context, ResultPageViewModel model) {
     return TabBar(
       controller: _tabController,
       tabs: _profileTabs,

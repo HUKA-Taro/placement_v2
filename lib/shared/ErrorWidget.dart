@@ -19,9 +19,9 @@ class ErrorWidgetWithRefreshCallback extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("(ㅠ﹏ㅠ)", style: TextStyle(fontSize: 24)),
+                  Icon(Icons.cloud_off_outlined, size: 48),
                   SizedBox(height: 8),
-                  Text("Something went Wrong"),
+                  Text("Something went wrong"),
                 ],
               ),
             ),

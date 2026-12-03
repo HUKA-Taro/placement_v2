@@ -91,6 +91,12 @@ class AuthService {
     return !(_box.get('access', defaultValue: '') == '');
   }
 
+  Future<String?> getAccessToken() async {
+    if (_box == null) await initState();
+    final access = _box?.get('access');
+    return access is String && access.isNotEmpty ? access : null;
+  }
+
   Future<DeviceRegistryIdentity?> loadDeviceRegistryIdentity() async {
     if (_box == null) return null;
     final enrollmentNumber = _box.get('registryEnrollmentNumber');

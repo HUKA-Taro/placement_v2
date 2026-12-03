@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:placement/resources/R.dart';
 
 class LoadingPage extends StatelessWidget {
 
@@ -10,7 +9,7 @@ class LoadingPage extends StatelessWidget {
       color: Colors.transparent,
       child: Center(
         child: SpinKitChasingDots(
-          color: R.textColSecondary,
+          color: Theme.of(context).colorScheme.primary,
           size: 50.0,
         )
       ),

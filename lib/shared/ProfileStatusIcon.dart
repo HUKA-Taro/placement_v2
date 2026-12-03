@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/profilesModel.dart';
-import '../resources/R.dart';
 import '../screens/home/screens_for_apply/bottomModalApplySheet.dart';
 import 'debugLog.dart';
 
@@ -88,7 +87,7 @@ class ProfileStatusIcon extends StatelessWidget {
         return IconButton(
           icon: Icon(
             Icons.undo,
-            color: R.primaryCol,
+            color: Theme.of(context).colorScheme.primary,
           ),
           onPressed: () {
             showDialog(

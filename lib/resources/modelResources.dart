@@ -39,7 +39,9 @@ class ModelResources {
 
   // YearModel can be used since we only need a key and a string object
   static final SORT_OPTIONS = [
-    YearModel(key: 0,value: "Date Added"),
-    YearModel(key: 1,value: "Alphabetically"),
+    YearModel(key: 0, value: "Date added (oldest first)"),
+    YearModel(key: 3, value: "Date added (latest first)"),
+    YearModel(key: 1, value: "Alphabetical A-Z"),
+    YearModel(key: 2, value: "Alphabetical Z-A"),
   ];
 }

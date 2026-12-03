@@ -31,10 +31,11 @@ class ResultsCompanyWiseViewModel extends BaseViewModel {
 
   Future<void> _populateResults() async {
     setLoading();
-    _companyResults = await _resultService.companyWiseResults(_yearIndex, _internSwitch);
-    if(_sortSwitch == 1) _companyResults?.sort(
-      (a,b) => a.companyName.compareTo(b.companyName)
-    );
+    _companyResults = (await _resultService.companyWiseResults(_yearIndex, _internSwitch))?.toList();
+    if (_sortSwitch == 1 || _sortSwitch == 2) {
+      _companyResults?.sort((a, b) => (_sortSwitch == 2 ? -1 : 1) * a.companyName.toLowerCase().compareTo(b.companyName.toLowerCase()));
+    }
+    if (_sortSwitch == 3) _companyResults = _companyResults?.reversed.toList();
     setIdle();
   }
 }

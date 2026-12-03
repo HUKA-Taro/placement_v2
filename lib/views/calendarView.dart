@@ -46,7 +46,7 @@ class _CalendarViewState extends State<CalendarView> {
       BuildContext context, CalendarViewModel model, double _width) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: R.primaryCol,
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         title: Text("Calendar"),
         centerTitle: true,
       ),
