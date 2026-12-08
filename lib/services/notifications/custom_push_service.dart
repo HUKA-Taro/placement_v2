@@ -89,39 +89,56 @@ class CustomPushService {
       final url = Uri.https('firestore.googleapis.com',
           '/v1/projects/placement-apps/databases/checker-status/documents/checker_status/public');
       final response = await _statusClient.get(url).timeout(const Duration(seconds: 5));
+      if (response.statusCode == 404) {
+        await _handleBackendAvailability(true);
+        return;
+      }
       if (response.statusCode != 200) return;
       final fields = (jsonDecode(response.body) as Map)['fields'] as Map;
       final expiry = fields['expires_at']?['timestampValue'];
       if (expiry is! String) return;
       final offline = !DateTime.now().toUtc().isBefore(DateTime.parse(expiry).toUtc());
-      final box = await Hive.openBox<dynamic>('backend_availability');
-      final wasOffline = box.get('offline_seen') == true;
-      final anyEnabled = await _hasEnabledFeed();
-      final allowed = anyEnabled && (await _notifications.invokeMethod<bool>('allowed') ?? false);
-      if (offline) {
-        await box.put('offline_seen', true);
-        if (allowed && box.get('offline_notified') != true) {
-          await _notifications.invokeMethod<void>('show', {
-            'title': 'Placement backend is offline',
-            'body': 'Notifications are paused while the backend is unavailable.',
-          });
-          await box.put('offline_notified', true);
-        }
-      } else {
-        if (wasOffline && allowed) {
-          await _notifications.invokeMethod<void>('show', {
-            'title': 'Placement backend is back online',
-            'body': 'Notification services will resume shortly.',
-          });
-        }
-        await box.put('offline_seen', false);
-        await box.put('offline_notified', false);
-      }
+      await _handleBackendAvailability(offline);
     } catch (error) {
       debugPrint('Unable to check Checker availability: $error');
     } finally {
       _checkingBackend = false;
     }
+  }
+
+  static Future<void> _handleBackendAvailability(bool offline) async {
+    final box = await Hive.openBox<dynamic>('backend_availability');
+    final wasOffline = box.get('offline_seen') == true;
+    final alreadyNotified = box.get('offline_notified') == true;
+    final anyEnabled = await _hasEnabledFeed();
+    final allowed = anyEnabled &&
+        (await _notifications.invokeMethod<bool>('allowed') ?? false);
+    if (offline) {
+      await box.put('offline_seen', true);
+      if (allowed && !alreadyNotified) {
+        await _notifications.invokeMethod<void>('show', {
+          'title': 'Placement backend is offline',
+          'body': 'Notifications are paused while the backend is unavailable.',
+        });
+        await box.put('offline_notified', true);
+      }
+      return;
+    }
+    if (!wasOffline) return;
+    if (!anyEnabled) {
+      await box.put('offline_seen', false);
+      await box.put('offline_notified', false);
+      return;
+    }
+    if (alreadyNotified) {
+      if (!allowed) return;
+      await _notifications.invokeMethod<void>('show', {
+        'title': 'Placement backend is back online',
+        'body': 'Notification services will resume shortly.',
+      });
+    }
+    await box.put('offline_seen', false);
+    await box.put('offline_notified', false);
   }
 
   static Future<bool> _hasEnabledFeed() async {

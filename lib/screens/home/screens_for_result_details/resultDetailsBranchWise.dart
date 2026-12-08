@@ -278,6 +278,8 @@ class _ResultDetailsBranchWiseState extends State<ResultDetailsBranchWise> {
                   children: [
                     Text(results[index].companyName,
                         style: const TextStyle(height: 1.85)),
+                    Text('Accepted: ${results[index].hasAccepted}',
+                        style: const TextStyle(height: 1.85)),
                     _cgpaLine(id),
                   ],
                 ),
