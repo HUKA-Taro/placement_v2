@@ -48,9 +48,9 @@ class _BackendStatusTileState extends State<BackendStatusTile> {
         status = 'Could not verify notification backend status';
       } else {
         final fields = (jsonDecode(response.body) as Map)['fields'] as Map;
-        final updated = DateTime.parse(fields['updated_at']['timestampValue']);
-        final age = DateTime.now().toUtc().difference(updated);
-        if (age > const Duration(seconds: 90)) {
+        final expiryValue = fields['expires_at']?['timestampValue'];
+        if (expiryValue is! String ||
+            !DateTime.now().toUtc().isBefore(DateTime.parse(expiryValue).toUtc())) {
           status = 'Notification backend is offline';
         } else if (fields[_feed]?['booleanValue'] != true) {
           status = 'Backend is online, but the feed is not ready';

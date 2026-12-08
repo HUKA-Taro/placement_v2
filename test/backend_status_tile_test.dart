@@ -22,10 +22,10 @@ void main() {
         return http.Response(
             jsonEncode({
               'fields': {
-                'updated_at': {
+                'expires_at': {
                   'timestampValue': DateTime.now()
                       .toUtc()
-                      .subtract(Duration(seconds: age))
+                      .add(Duration(seconds: 90 - age))
                       .toIso8601String(),
                 },
                 'placement_company': {'booleanValue': healthy},

@@ -1,10 +1,18 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:http/http.dart' as http;
 
 class CustomPushService {
+  static const _notifications = MethodChannel('placement_v2/notifications');
+  static final _statusClient = http.Client();
+  static Timer? _backendTimer;
+  static bool _checkingBackend = false;
   static const topics = {
     'placement_v2_alerts': 'Placement results',
     'placement_v2_internship_alerts': 'Internship results',
@@ -68,5 +76,58 @@ class CustomPushService {
         debugPrint('Unable to sync notification preference for $topic: $error');
       }
     }
+    _backendTimer?.cancel();
+    unawaited(checkBackendAvailability());
+    _backendTimer = Timer.periodic(const Duration(seconds: 30),
+        (_) => unawaited(checkBackendAvailability()));
+  }
+
+  static Future<void> checkBackendAvailability() async {
+    if (!supported || _checkingBackend) return;
+    _checkingBackend = true;
+    try {
+      final url = Uri.https('firestore.googleapis.com',
+          '/v1/projects/placement-apps/databases/checker-status/documents/checker_status/public');
+      final response = await _statusClient.get(url).timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) return;
+      final fields = (jsonDecode(response.body) as Map)['fields'] as Map;
+      final expiry = fields['expires_at']?['timestampValue'];
+      if (expiry is! String) return;
+      final offline = !DateTime.now().toUtc().isBefore(DateTime.parse(expiry).toUtc());
+      final box = await Hive.openBox<dynamic>('backend_availability');
+      final wasOffline = box.get('offline_seen') == true;
+      final anyEnabled = await _hasEnabledFeed();
+      final allowed = anyEnabled && (await _notifications.invokeMethod<bool>('allowed') ?? false);
+      if (offline) {
+        await box.put('offline_seen', true);
+        if (allowed && box.get('offline_notified') != true) {
+          await _notifications.invokeMethod<void>('show', {
+            'title': 'Placement backend is offline',
+            'body': 'Notifications are paused while the backend is unavailable.',
+          });
+          await box.put('offline_notified', true);
+        }
+      } else {
+        if (wasOffline && allowed) {
+          await _notifications.invokeMethod<void>('show', {
+            'title': 'Placement backend is back online',
+            'body': 'Notification services will resume shortly.',
+          });
+        }
+        await box.put('offline_seen', false);
+        await box.put('offline_notified', false);
+      }
+    } catch (error) {
+      debugPrint('Unable to check Checker availability: $error');
+    } finally {
+      _checkingBackend = false;
+    }
+  }
+
+  static Future<bool> _hasEnabledFeed() async {
+    for (final topic in topics.keys) {
+      if (await enabled(topic)) return true;
+    }
+    return false;
   }
 }
