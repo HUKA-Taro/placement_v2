@@ -21,6 +21,7 @@ class ResultDetailsBranchWise extends StatefulWidget {
 
 class _ResultDetailsBranchWiseState extends State<ResultDetailsBranchWise> {
   final _fetch = FetchService();
+  final TextEditingController _searchController = TextEditingController();
   List<BranchWiseStudentModel> _results = [];
   late Future<void> _resultsFuture;
   bool _isSearching = false;
@@ -63,13 +64,13 @@ class _ResultDetailsBranchWiseState extends State<ResultDetailsBranchWise> {
                   cursorColor: Colors.white,
                   style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
-                    hintText: 'Search by name or company',
+                    hintText: 'Search',
                     border: InputBorder.none,
                     hintStyle: TextStyle(color: Colors.white70),
                   ),
-                  onChanged: (value) {
-                    setState(() => _query = value.trim().toLowerCase());
-                  },
+                  controller: _searchController,
+                  onChanged: (value) =>
+                      setState(() => _query = value.trim().toLowerCase()),
                 )
               : const Text('Branch Results'),
           actions: [
@@ -106,7 +107,14 @@ class _ResultDetailsBranchWiseState extends State<ResultDetailsBranchWise> {
     setState(() {
       _isSearching = false;
       _query = '';
+      _searchController.clear();
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _toggleCgpa() async {
@@ -223,8 +231,15 @@ class _ResultDetailsBranchWiseState extends State<ResultDetailsBranchWise> {
         final results = _query.isEmpty
             ? _results
             : _results.where((result) {
+                final accepted = result.hasAccepted.trim().toLowerCase();
+                if (_query == 'yes' || _query == 'no')
+                  return accepted == _query;
                 return result.studentName.toLowerCase().contains(_query) ||
-                    result.companyName.toLowerCase().contains(_query);
+                    result.companyName.toLowerCase().contains(_query) ||
+                    (result.studentEnrolmentNumber
+                            ?.toLowerCase()
+                            .contains(_query) ??
+                        false);
               }).toList();
         if (results.isEmpty) {
           return Center(

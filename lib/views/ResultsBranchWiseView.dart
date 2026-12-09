@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../locator.dart';
+import '../models/branchConciseModel.dart';
+import '../services/generic/resultService.dart';
 import '../shared/ErrorWidget.dart';
 import '../shared/loadingPage.dart';
 import '../viewmodels/ResultsBranchWiseViewModel.dart';
@@ -22,6 +25,8 @@ class ResultsBranchWiseView extends StatefulWidget {
 class _ResultsBranchWiseViewState extends State<ResultsBranchWiseView> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+  List<BranchConciseModel>? _searchResults;
+  bool _searchLoading = false;
 
   @override
   void dispose() {
@@ -40,7 +45,8 @@ class _ResultsBranchWiseViewState extends State<ResultsBranchWiseView> {
     );
   }
 
-  Widget _resultDisplay(BuildContext context, ResultsBranchWiseViewModel model) {
+  Widget _resultDisplay(
+      BuildContext context, ResultsBranchWiseViewModel model) {
     bool filtersHaveChanged = (model.yearIndex != widget.yearSelector) ||
         (model.internSwitch != widget.internSwitch) ||
         (model.sortSwitch != widget.sortSwitch);
@@ -63,15 +69,16 @@ class _ResultsBranchWiseViewState extends State<ResultsBranchWiseView> {
 
     final filtered = _query.isEmpty
         ? branchResults
-        : branchResults
-            .where((r) =>
-                r.studentBranchName.toLowerCase().contains(_query.toLowerCase()))
-            .toList();
+        : (_searchResults ?? <BranchConciseModel>[]);
 
     return Column(
       children: [
-        _searchBar(),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), child: Text('Total offers: ${branchResults.fold<int>(0, (sum, row) => sum + (int.tryParse(row.selected) ?? 0))} · Showing ${filtered.length} of ${branchResults.length}')),
+        _searchBar(model),
+        if (_searchLoading) const LinearProgressIndicator(minHeight: 2),
+        Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Text(
+                'Total offers: ${branchResults.fold<int>(0, (sum, row) => sum + (int.tryParse(row.selected) ?? 0))} · Showing ${filtered.length} of ${branchResults.length}')),
         Expanded(
           child: filtered.isEmpty
               ? Center(
@@ -130,23 +137,30 @@ class _ResultsBranchWiseViewState extends State<ResultsBranchWiseView> {
     );
   }
 
-  Widget _searchBar() {
+  Widget _searchBar(ResultsBranchWiseViewModel model) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
-          hintText: 'Search by branch',
+          hintText: 'Search',
           prefixIcon: const Icon(Icons.search),
-          suffixIcon: _query.isEmpty
-              ? null
-              : IconButton(
+          suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (_searchController.text.isNotEmpty)
+              IconButton(
                   icon: const Icon(Icons.clear),
                   onPressed: () {
                     _searchController.clear();
-                    setState(() => _query = '');
-                  },
-                ),
+                    setState(() {
+                      _query = '';
+                      _searchResults = null;
+                    });
+                  }),
+            IconButton(
+                icon: const Icon(Icons.search),
+                tooltip: 'Search',
+                onPressed: () => _submitSearch(model)),
+          ]),
           isDense: true,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -154,8 +168,34 @@ class _ResultsBranchWiseViewState extends State<ResultsBranchWiseView> {
             borderRadius: BorderRadius.circular(8),
           ),
         ),
-        onChanged: (value) => setState(() => _query = value),
+        textInputAction: TextInputAction.search,
+        onSubmitted: (_) => _submitSearch(model),
+        onChanged: (_) => setState(() {}),
       ),
     );
+  }
+
+  Future<void> _submitSearch(ResultsBranchWiseViewModel model) async {
+    final value = _searchController.text.trim();
+    if (value.isEmpty) {
+      setState(() {
+        _query = '';
+        _searchResults = null;
+        _searchLoading = false;
+      });
+      return;
+    }
+    setState(() => _searchLoading = true);
+    try {
+      final results = await locator<ResultService>()
+          .searchBranches(model.branchResults ?? const [], value);
+      if (mounted)
+        setState(() {
+          _query = value;
+          _searchResults = results;
+        });
+    } finally {
+      if (mounted) setState(() => _searchLoading = false);
+    }
   }
 }

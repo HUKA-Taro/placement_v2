@@ -16,8 +16,8 @@ Placement V2 can be installed alongside IMG's original Placement and Internship 
 
 ### Result search and student profiles
 
-- Search by company in the company-wise results list, or by branch in the branch-wise results list.
-- Search within an individual result by student name and the corresponding branch or company. The search field remains available while scrolling.
+- Search the company-wise or branch-wise overview by company/branch, student name, or enrollment number.
+- Within an individual result, search by student name, enrollment number, or accepted-offer status (`yes` or `no`).
 - Sort results alphabetically A–Z or Z–A, or by date added.
 - Result overview pages show offer totals and the number of matching entries where available.
 - Use the profile-link control on an individual result page to make eligible student names open their Channel i profiles in a browser. A usable enrollment number must be present, and the browser may ask you to sign in to Channel i.
@@ -32,10 +32,12 @@ Placement V2 can be installed alongside IMG's original Placement and Internship 
 Open **Profile > Notification settings** to choose which result alerts to receive:
 
 - **Placement results** and **Internship results** have separate switches and are enabled by default. Turn both off to disable result alerts.
-- Android notification permission is required. **Send test notification** creates a local Android notification to check that this phone can display alerts; it does not test remote push delivery.
+- Android notification permission is required.
 - The page checks the custom checker's heartbeat every 30 seconds while open and reports whether it is online and whether the results feed is ready. You can also refresh the status manually.
 
 Automatic result alerts depend on the separate [Channel i checker](https://github.com/HUKA-Taro/channeli-checker) reaching the Channel i results feeds and sending through Firebase Cloud Messaging (FCM). The checker can continue polling a feed even when no users subscribe, unless checking is manually disabled. If the checker or a feed is unavailable, Placement V2 can still browse profiles and results, but alerts may be delayed. Android may deliver notifications after the app is swiped away from Recents; force-stopping the app can prevent delivery until it is reopened.
+
+New result alerts and backend status notifications rely on a custom backend, which can also notify you when it goes offline or comes back online. Firebase Analytics collects its standard app activity data.
 
 ### App updates
 

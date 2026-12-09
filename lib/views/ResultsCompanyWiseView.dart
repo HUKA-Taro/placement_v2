@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../locator.dart';
+import '../models/companyConciseModel.dart';
+import '../services/generic/resultService.dart';
 import '../shared/ErrorWidget.dart';
 import '../shared/loadingPage.dart';
 import '../viewmodels/ResultsCompanyWiseViewModel.dart';
@@ -21,6 +24,8 @@ class ResultsCompanyWiseView extends StatefulWidget {
 class _ResultsCompanyWiseViewState extends State<ResultsCompanyWiseView> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+  List<CompanyConciseModel>? _searchResults;
+  bool _searchLoading = false;
 
   @override
   void dispose() {
@@ -61,15 +66,16 @@ class _ResultsCompanyWiseViewState extends State<ResultsCompanyWiseView> {
 
     final filtered = _query.isEmpty
         ? companyResults
-        : companyResults
-            .where((c) =>
-                c.companyName.toLowerCase().contains(_query.toLowerCase()))
-            .toList();
+        : (_searchResults ?? <CompanyConciseModel>[]);
 
     return Column(
       children: [
-        _searchBar(),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), child: Text('Total offers: ${companyResults.fold<int>(0, (sum, row) => sum + (int.tryParse(row.selected) ?? 0))} · Showing ${filtered.length} of ${companyResults.length}')),
+        _searchBar(model),
+        if (_searchLoading) const LinearProgressIndicator(minHeight: 2),
+        Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Text(
+                'Total offers: ${companyResults.fold<int>(0, (sum, row) => sum + (int.tryParse(row.selected) ?? 0))} · Showing ${filtered.length} of ${companyResults.length}')),
         Expanded(
           child: filtered.isEmpty
               ? Center(
@@ -104,7 +110,8 @@ class _ResultsCompanyWiseViewState extends State<ResultsCompanyWiseView> {
                                 filtered[index].selected,
                                 style: TextStyle(
                                     height: 1.85,
-                                    color: Theme.of(context).colorScheme.primary,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
                                     fontWeight: FontWeight.bold),
                               )
                             ],
@@ -127,23 +134,30 @@ class _ResultsCompanyWiseViewState extends State<ResultsCompanyWiseView> {
     );
   }
 
-  Widget _searchBar() {
+  Widget _searchBar(ResultsCompanyWiseViewModel model) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
-          hintText: 'Search by company',
+          hintText: 'Search',
           prefixIcon: const Icon(Icons.search),
-          suffixIcon: _query.isEmpty
-              ? null
-              : IconButton(
+          suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (_searchController.text.isNotEmpty)
+              IconButton(
                   icon: const Icon(Icons.clear),
                   onPressed: () {
                     _searchController.clear();
-                    setState(() => _query = '');
-                  },
-                ),
+                    setState(() {
+                      _query = '';
+                      _searchResults = null;
+                    });
+                  }),
+            IconButton(
+                icon: const Icon(Icons.search),
+                tooltip: 'Search',
+                onPressed: () => _submitSearch(model)),
+          ]),
           isDense: true,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -151,8 +165,34 @@ class _ResultsCompanyWiseViewState extends State<ResultsCompanyWiseView> {
             borderRadius: BorderRadius.circular(8),
           ),
         ),
-        onChanged: (value) => setState(() => _query = value),
+        textInputAction: TextInputAction.search,
+        onSubmitted: (_) => _submitSearch(model),
+        onChanged: (_) => setState(() {}),
       ),
     );
+  }
+
+  Future<void> _submitSearch(ResultsCompanyWiseViewModel model) async {
+    final value = _searchController.text.trim();
+    if (value.isEmpty) {
+      setState(() {
+        _query = '';
+        _searchResults = null;
+        _searchLoading = false;
+      });
+      return;
+    }
+    setState(() => _searchLoading = true);
+    try {
+      final results = await locator<ResultService>()
+          .searchCompanies(model.companyResults ?? const [], value);
+      if (mounted)
+        setState(() {
+          _query = value;
+          _searchResults = results;
+        });
+    } finally {
+      if (mounted) setState(() => _searchLoading = false);
+    }
   }
 }
