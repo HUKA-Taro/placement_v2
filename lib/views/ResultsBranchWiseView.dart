@@ -27,6 +27,7 @@ class _ResultsBranchWiseViewState extends State<ResultsBranchWiseView> {
   String _query = '';
   List<BranchConciseModel>? _searchResults;
   bool _searchLoading = false;
+  int _searchRequestId = 0;
 
   @override
   void dispose() {
@@ -150,10 +151,12 @@ class _ResultsBranchWiseViewState extends State<ResultsBranchWiseView> {
               IconButton(
                   icon: const Icon(Icons.clear),
                   onPressed: () {
+                    _searchRequestId++;
                     _searchController.clear();
                     setState(() {
                       _query = '';
                       _searchResults = null;
+                      _searchLoading = false;
                     });
                   }),
             IconButton(
@@ -176,6 +179,7 @@ class _ResultsBranchWiseViewState extends State<ResultsBranchWiseView> {
   }
 
   Future<void> _submitSearch(ResultsBranchWiseViewModel model) async {
+    final requestId = ++_searchRequestId;
     final value = _searchController.text.trim();
     if (value.isEmpty) {
       setState(() {
@@ -189,13 +193,15 @@ class _ResultsBranchWiseViewState extends State<ResultsBranchWiseView> {
     try {
       final results = await locator<ResultService>()
           .searchBranches(model.branchResults ?? const [], value);
-      if (mounted)
+      if (mounted && requestId == _searchRequestId)
         setState(() {
           _query = value;
           _searchResults = results;
         });
     } finally {
-      if (mounted) setState(() => _searchLoading = false);
+      if (mounted && requestId == _searchRequestId) {
+        setState(() => _searchLoading = false);
+      }
     }
   }
 }

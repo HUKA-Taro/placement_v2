@@ -26,6 +26,7 @@ class _ResultsCompanyWiseViewState extends State<ResultsCompanyWiseView> {
   String _query = '';
   List<CompanyConciseModel>? _searchResults;
   bool _searchLoading = false;
+  int _searchRequestId = 0;
 
   @override
   void dispose() {
@@ -147,10 +148,12 @@ class _ResultsCompanyWiseViewState extends State<ResultsCompanyWiseView> {
               IconButton(
                   icon: const Icon(Icons.clear),
                   onPressed: () {
+                    _searchRequestId++;
                     _searchController.clear();
                     setState(() {
                       _query = '';
                       _searchResults = null;
+                      _searchLoading = false;
                     });
                   }),
             IconButton(
@@ -173,6 +176,7 @@ class _ResultsCompanyWiseViewState extends State<ResultsCompanyWiseView> {
   }
 
   Future<void> _submitSearch(ResultsCompanyWiseViewModel model) async {
+    final requestId = ++_searchRequestId;
     final value = _searchController.text.trim();
     if (value.isEmpty) {
       setState(() {
@@ -186,13 +190,15 @@ class _ResultsCompanyWiseViewState extends State<ResultsCompanyWiseView> {
     try {
       final results = await locator<ResultService>()
           .searchCompanies(model.companyResults ?? const [], value);
-      if (mounted)
+      if (mounted && requestId == _searchRequestId)
         setState(() {
           _query = value;
           _searchResults = results;
         });
     } finally {
-      if (mounted) setState(() => _searchLoading = false);
+      if (mounted && requestId == _searchRequestId) {
+        setState(() => _searchLoading = false);
+      }
     }
   }
 }
