@@ -169,11 +169,14 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
           height: 40.0,
           child: TextButton(
             style: ButtonStyle(
-              backgroundColor: WidgetStateProperty.all(Colors.blue),
+              backgroundColor: WidgetStateProperty.all(
+                  Theme.of(context).colorScheme.primary),
             ),
             child: Text(
               "Log In",
-              style: TextStyle(fontSize: 17.0, color: Colors.white),
+              style: TextStyle(
+                  fontSize: 17.0,
+                  color: Theme.of(context).colorScheme.onPrimary),
             ),
             onPressed: () async {
               if (_validateUsername() && _validatePassword()) {
@@ -269,7 +272,8 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
             child: Text(
               Strings.BRANDING,
               style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary, fontSize: _width * 0.1),
+                  color: Theme.of(context).colorScheme.primary,
+                  fontSize: _width * 0.1),
             ),
           ),
         ],
@@ -282,11 +286,13 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text('Updated by',
-            style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 12)),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.primary, fontSize: 12)),
         SizedBox(height: 2),
         Text('HUKA_Taro',
             style: TextStyle(
-                color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w600)),
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.w600)),
       ],
     );
   }

@@ -3,7 +3,6 @@ import 'package:firebase_messaging/firebase_messaging.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
-import '../../resources/R.dart';
 import 'backend_status_tile.dart';
 import 'custom_push_service.dart';
 
@@ -132,8 +131,9 @@ class _NotificationSettingsState extends State<NotificationSettings>
             for (final entry in CustomPushService.topics.entries)
               SwitchListTile(
                 title: Text(entry.value,
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                activeThumbColor: R.primaryCol,
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                activeThumbColor: Theme.of(context).colorScheme.primary,
                 contentPadding: const EdgeInsets.fromLTRB(24, 5, 24, 5),
                 value: _allowed && (_values[entry.key] ?? false),
                 onChanged: _busy || !_values.containsKey(entry.key)

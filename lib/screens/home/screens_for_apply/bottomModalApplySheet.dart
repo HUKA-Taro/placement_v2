@@ -83,7 +83,10 @@ class _BottomModalApplySheetState extends State<BottomModalApplySheet> {
                                 TextButton(
                                   style: ButtonStyle(
                                     backgroundColor: WidgetStateProperty.all(
-                                      Colors.blue,
+                                      Theme.of(context).colorScheme.primary,
+                                    ),
+                                    foregroundColor: WidgetStateProperty.all(
+                                      Theme.of(context).colorScheme.onPrimary,
                                     ),
                                   ),
                                   child: Text("Sure"),
@@ -104,14 +107,15 @@ class _BottomModalApplySheetState extends State<BottomModalApplySheet> {
                                           //"cover_letter": null
                                         });
                                     Navigator.of(context).pop();
-                                    if (_apply == -1){
+                                    if (_apply == -1) {
                                       // return true to reload parent page
                                       Navigator.of(context).pop(true);
                                     } else {
                                       Fluttertoast.showToast(
-                                        msg: "An error occurred. Please check your connection.",
-                                        textColor: Colors.red,
-                                        toastLength: Toast.LENGTH_LONG);
+                                          msg:
+                                              "An error occurred. Please check your connection.",
+                                          textColor: Colors.red,
+                                          toastLength: Toast.LENGTH_LONG);
                                       Navigator.of(context).pop(false);
                                     }
                                   },
@@ -136,7 +140,8 @@ class _BottomModalApplySheetState extends State<BottomModalApplySheet> {
         padding: EdgeInsets.fromLTRB(0, 5, 0, 5),
         child: Text(
           "Choose the resume you wish to apply with: ",
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style:
+              TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       );
     }

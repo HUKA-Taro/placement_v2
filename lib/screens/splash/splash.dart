@@ -31,7 +31,7 @@ class PlacementStartupScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1C1D21) : const Color(0xFFF4F7FC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Stack(
           children: [
@@ -39,10 +39,13 @@ class PlacementStartupScreen extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset('assets/applogoaspect.png', width: 100, height: 100),
+                  Image.asset('assets/applogoaspect.png',
+                      width: 100, height: 100),
                   const SizedBox(height: 8),
                   Text('Placement V2',
-                      style: TextStyle(color: colors.primary, fontSize: 24,
+                      style: TextStyle(
+                          color: colors.primary,
+                          fontSize: 24,
                           fontWeight: FontWeight.bold)),
                 ],
               ),
@@ -55,9 +58,11 @@ class PlacementStartupScreen extends StatelessWidget {
                 children: [
                   LoadingPage(),
                   const SizedBox(height: 24),
-                  Text('Updated by', style: TextStyle(color: colors.onSurfaceVariant)),
-                  Text('HUKA_Taro', style: TextStyle(
-                      color: colors.primary, fontWeight: FontWeight.w600)),
+                  Text('Updated by',
+                      style: TextStyle(color: colors.onSurfaceVariant)),
+                  Text('HUKA_Taro',
+                      style: TextStyle(
+                          color: colors.primary, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),

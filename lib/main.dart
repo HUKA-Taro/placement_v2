@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'shared/app_version_gate.dart';
 import 'package:flutter/material.dart';
 import 'services/notifications/custom_push_service.dart';
@@ -20,6 +22,7 @@ void main() async {
   runApp(ValueListenableBuilder<ThemeMode>(
     valueListenable: AppTheme.mode,
     builder: (_, mode, __) => AppVersionGate(
+      prepareSession: _prepareSessionBeforeGate,
       start: _initializeApp,
       themeMode: mode,
       app: () => MyApp(themeMode: mode),
@@ -27,14 +30,85 @@ void main() async {
   ));
 }
 
+Future<void> _prepareSessionBeforeGate() async {
+  final auth = AuthService();
+  try {
+    await auth.initState().timeout(const Duration(seconds: 2));
+    if (!await auth.hasStoredSession()) return;
+  } catch (error) {
+    debugPrint('[startup] session restore unavailable (${error.runtimeType})');
+    return;
+  }
+
+  try {
+    final authenticated = await auth.refreshToken().timeout(
+      const Duration(seconds: 12),
+    );
+    if (!authenticated) {
+      if (await auth.hasStoredSession()) {
+        throw const _SessionAuthenticationUnavailable();
+      }
+      return;
+    }
+  } on _SessionAuthenticationUnavailable {
+    rethrow;
+  } catch (error) {
+    debugPrint('[startup] session validation unavailable (${error.runtimeType})');
+    throw const _SessionAuthenticationUnavailable();
+  }
+
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp().timeout(const Duration(seconds: 3));
+    }
+    await auth
+        .reportDeviceActivityOpened()
+        .timeout(const Duration(seconds: 3));
+  } catch (error) {
+    debugPrint('[startup] activity report skipped (${error.runtimeType})');
+  }
+}
+
+class _SessionAuthenticationUnavailable implements Exception {
+  const _SessionAuthenticationUnavailable();
+}
+
 Future<void> _initializeApp() async {
-  // TODO: Look for more consistent method that prevent race condition when phone is sleeping
-  setupLocator();
+  if (!locator.isRegistered<NavigationService>()) setupLocator();
+  // The wrapper needs the local session box to distinguish signed-in users
+  // from signed-out users. Let a storage failure reach AppVersionGate's Retry
+  // screen instead of silently presenting an empty sign-in session.
   await AuthService().initState();
+
+  // Push setup can involve remote services. It must not hold the first screen open.
+  unawaited(_initializePush());
+}
+
+Future<bool> _refreshAuthToken() async {
+  try {
+    return await AuthService().refreshToken();
+  } catch (error) {
+    debugPrint('[auth] startup token refresh failed (${error.runtimeType})');
+    return false;
+  }
+}
+
+Future<void> _refreshAndReportActivity() async {
+  if (!await _refreshAuthToken()) return;
+  try {
+    await AuthService().reportDeviceActivityOpened();
+  } catch (error) {
+    debugPrint('[startup] activity report skipped (${error.runtimeType})');
+  }
+}
+
+Future<void> _initializePush() async {
   try {
     await CustomPushService.initialize();
   } catch (error) {
-    debugPrint('[push] setup failed; app will continue without push: $error');
+    debugPrint('[push] setup unavailable (${error.runtimeType})');
   }
 }
 
@@ -64,8 +138,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      AuthService().refreshToken();
-      unawaited(AuthService().reportDeviceActivityOpened());
+      unawaited(_refreshAndReportActivity());
+    }
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (AppTheme.mode.value == ThemeMode.system) {
+      AppTheme.syncSystemBars();
     }
   }
 

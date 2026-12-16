@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../resources/R.dart';
 import '../../../resources/modelResources.dart';
 
 class BottomSheetForm extends StatefulWidget {
-  BottomSheetForm({
-      super.key,
+  BottomSheetForm(
+      {super.key,
       required this.yearSelectionVariable,
       required this.resultTypeVariable,
-      required this.sortVariable
-    });
+      required this.sortVariable});
   final int yearSelectionVariable;
   final int resultTypeVariable;
   final int sortVariable;
@@ -85,7 +83,8 @@ class _BottomSheetFormState extends State<BottomSheetForm> {
           ),
           Text(
             "Select Year",
-            style: TextStyle(color: R.textColPrimary),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(
             height: 10,
@@ -117,7 +116,8 @@ class _BottomSheetFormState extends State<BottomSheetForm> {
           ),
           Text(
             "Sort By",
-            style: TextStyle(color: R.textColPrimary),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(
             height: 10,
@@ -149,7 +149,8 @@ class _BottomSheetFormState extends State<BottomSheetForm> {
           ),
           Text(
             "Select Results type",
-            style: TextStyle(color: R.textColPrimary),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(
             height: 10,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../resources/strings.dart';
 import '../../views/ProfilesForAllView.dart';
 import '../../views/ProfilesForMeView.dart';
+import '../../shared/notification_history_action.dart';
 
 class ApplyPage extends StatefulWidget {
   ApplyPage({super.key});
@@ -48,6 +49,7 @@ class _ApplyPageState extends State<ApplyPage>
         return <Widget>[
           SliverAppBar(
             title: Text(Strings.APPLY_APPBAR),
+            actions: const [NotificationHistoryAction()],
             centerTitle: true,
             pinned: true,
             floating: true,

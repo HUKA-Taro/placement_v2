@@ -37,8 +37,13 @@ class FetchService {
         if (!isRetryAfterRefresh && await _auth.refreshToken()) {
           return await fetchDataService(endPoint, isRetryAfterRefresh: true);
         }
-        await _auth.logOut();
-        locator<NavigationService>().navigateToWithRemove('/wrapper', {});
+        // refreshToken() clears the session only when Channel i confirms the
+        // refresh credential is invalid. If access is temporarily unavailable
+        // and credentials remain stored, keep the user signed in for retry.
+        if (!_auth.authStateListener()) {
+          await _auth.logOut();
+          locator<NavigationService>().navigateToWithRemove('/wrapper', {});
+        }
         return -1;
       }
       return -1;

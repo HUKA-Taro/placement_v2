@@ -3,7 +3,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../locator.dart';
-import '../../resources/R.dart';
 import '../../resources/endpoints.dart';
 import '../../resources/strings.dart';
 import '../../services/auth/auth_service.dart';
@@ -65,8 +64,8 @@ class _AcknowledgementScreenState extends State<AcknowledgementScreen> {
     );
   }
 
-  Widget _errorBanner(BuildContext context, Object error, StackTrace? stackTrace,
-      PdfDocumentRef documentRef) {
+  Widget _errorBanner(BuildContext context, Object error,
+      StackTrace? stackTrace, PdfDocumentRef documentRef) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -114,7 +113,8 @@ class _AcknowledgementScreenState extends State<AcknowledgementScreen> {
         break;
       case AcknowledgementResult.failed:
         Fluttertoast.showToast(
-            msg: "Could not save your acceptance. Please check your connection.",
+            msg:
+                "Could not save your acceptance. Please check your connection.",
             textColor: Colors.red,
             toastLength: Toast.LENGTH_LONG);
         break;
@@ -153,7 +153,7 @@ class _AcknowledgementScreenState extends State<AcknowledgementScreen> {
                   ? null
                   : (value) => setState(() => _checked = value ?? false),
               controlAffinity: ListTileControlAffinity.leading,
-              activeColor: R.primaryCol,
+              activeColor: Theme.of(context).colorScheme.primary,
               title: Text(Strings.ACKNOWLEDGEMENT_CHECKBOX),
             ),
             Padding(
@@ -162,7 +162,7 @@ class _AcknowledgementScreenState extends State<AcknowledgementScreen> {
                 onPressed: _checked && !_submitting ? _accept : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   padding: EdgeInsets.symmetric(vertical: 14.0),
                 ),
                 child: _submitting
@@ -170,7 +170,8 @@ class _AcknowledgementScreenState extends State<AcknowledgementScreen> {
                         height: 20.0,
                         width: 20.0,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2.0, color: Colors.white),
+                            strokeWidth: 2.0,
+                            color: Theme.of(context).colorScheme.onPrimary),
                       )
                     : Text(Strings.ACKNOWLEDGEMENT_ACCEPT),
               ),

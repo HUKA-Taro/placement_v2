@@ -6,6 +6,7 @@ import '../viewmodels/ResultPageViewModel.dart';
 import 'ResultsBranchWiseView.dart';
 import 'ResultsCompanyWiseView.dart';
 import 'baseView.dart';
+import '../shared/notification_history_action.dart';
 
 class ResultPageView extends StatefulWidget {
   ResultPageView({super.key});
@@ -96,10 +97,15 @@ class _ResultPageViewState extends State<ResultPageView>
       Material(
           color: Theme.of(context).appBarTheme.backgroundColor,
           child: Column(children: [
-            const Padding(
-                padding: EdgeInsets.all(12),
-                child: Text('Results',
-                    style: TextStyle(color: Colors.white, fontSize: 20))),
+            Row(children: [
+              const Expanded(
+                  child: Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Text('Results',
+                          style:
+                              TextStyle(color: Colors.white, fontSize: 20)))),
+              const NotificationHistoryAction(),
+            ]),
             _resultsListPage(context, model),
           ])),
       Expanded(

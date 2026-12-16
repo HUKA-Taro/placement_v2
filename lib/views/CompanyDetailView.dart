@@ -86,8 +86,8 @@ class CompanyDetailView extends StatelessWidget {
     );
   }
 
-  Widget _roundSet(
-      BuildContext context, CompanyDetailViewModel model, DetailCompanyProfileModel companyProfile, double _width) {
+  Widget _roundSet(BuildContext context, CompanyDetailViewModel model,
+      DetailCompanyProfileModel companyProfile, double _width) {
     int inx = 0;
     return (companyProfile.roundSet!.length == 0)
         ? const SizedBox.shrink()
@@ -107,7 +107,9 @@ class CompanyDetailView extends StatelessWidget {
                     return _rowItem(
                         context,
                         val.name!,
-                        Jiffy.parse(val.date!).toLocal().yMMMd + ", " + model.getTime(val.time!),
+                        Jiffy.parse(val.date!).toLocal().yMMMd +
+                            ", " +
+                            model.getTime(val.time!),
                         (inx++) % 2 == 0);
                   }).toList(),
                 ),
@@ -116,8 +118,8 @@ class CompanyDetailView extends StatelessWidget {
           );
   }
 
-  Widget _packageDetail(
-      BuildContext context, CompanyDetailViewModel model,DetailCompanyProfileModel companyProfile, double _width) {
+  Widget _packageDetail(BuildContext context, CompanyDetailViewModel model,
+      DetailCompanyProfileModel companyProfile, double _width) {
     return (model.checkOverallPackage())
         ? SizedBox(
             width: _width * 0.9,
@@ -153,8 +155,8 @@ class CompanyDetailView extends StatelessWidget {
         : const SizedBox.shrink();
   }
 
-  Widget _profileDetail(
-      BuildContext context, CompanyDetailViewModel model,DetailCompanyProfileModel companyProfile, double _width) {
+  Widget _profileDetail(BuildContext context, CompanyDetailViewModel model,
+      DetailCompanyProfileModel companyProfile, double _width) {
     return SizedBox(
       width: _width * 0.9,
       child: Column(
@@ -165,16 +167,15 @@ class CompanyDetailView extends StatelessWidget {
           const SizedBox(
             height: 5,
           ),
-          _rowItem(context, "Profile Name",
-              model.formatIt(companyProfile.name), true),
+          _rowItem(context, "Profile Name", model.formatIt(companyProfile.name),
+              true),
           _rowItem(context, "Profile Category",
               model.formatIt(companyProfile.category), false),
           _rowItem(context, "CGPA Requirement",
               model.formatIt(companyProfile.cgpaRequirement), true),
           _rowItem(context, "Description",
               model.formatIt(companyProfile.description), false),
-          _rowItem(
-              context, "Post", model.formatIt(companyProfile.post), true),
+          _rowItem(context, "Post", model.formatIt(companyProfile.post), true),
           _rowItem(context, "Posting Location",
               model.formatIt(companyProfile.location), false),
           _rowItem(context, "Package Description",
@@ -183,22 +184,16 @@ class CompanyDetailView extends StatelessWidget {
               (companyProfile.requiresCoverLetter!) ? "Yes" : "No", false),
           _rowItem(context, "Target Credit Pool",
               model.formatIt(companyProfile.targetCreditPool), true),
-          _rowItem(
-              context,
-              "PPT Presence Required",
-              (companyProfile.talkPresenceRequired!) ? "Yes" : "No",
-              false),
+          _rowItem(context, "PPT Presence Required",
+              (companyProfile.talkPresenceRequired!) ? "Yes" : "No", false),
           _rowItem(context, "PPT Date",
               model.formatDate(companyProfile.talkDate), true),
           _rowItem(context, "PPT Absence Cost",
               companyProfile.talkAbsenceCost.toString(), false),
           _rowItem(context, "PPT Status",
               model.formatIt(companyProfile.talkStatus), true),
-          _rowItem(
-              context,
-              "Application Deadline",
-              model.formatDate(companyProfile.applicationDeadline),
-              false),
+          _rowItem(context, "Application Deadline",
+              model.formatDate(companyProfile.applicationDeadline), false),
           _rowItem(context, "Application Cost",
               companyProfile.applicationCost.toString(), true),
         ],
@@ -211,9 +206,11 @@ class CompanyDetailView extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-          color: color ? Theme.of(context).colorScheme.surface : Theme.of(context).colorScheme.surfaceContainer,
+          color: color
+              ? Theme.of(context).colorScheme.surface
+              : Theme.of(context).colorScheme.surfaceContainer,
           border: Border(
-            bottom: BorderSide(width: 1.0, color: Color(0xFFe6e6e6)),
+            bottom: BorderSide(color: Theme.of(context).dividerColor),
           )),
       child: Row(
         children: <Widget>[
@@ -243,9 +240,11 @@ class CompanyDetailView extends StatelessWidget {
         ? Container(
             padding: EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
-                color: color ? Theme.of(context).colorScheme.surface : Theme.of(context).colorScheme.surfaceContainer,
+                color: color
+                    ? Theme.of(context).colorScheme.surface
+                    : Theme.of(context).colorScheme.surfaceContainer,
                 border: Border(
-                  bottom: BorderSide(width: 1.0, color: Color(0xFFe6e6e6)),
+                  bottom: BorderSide(color: Theme.of(context).dividerColor),
                 )),
             child: Row(
               children: <Widget>[
@@ -276,8 +275,8 @@ class CompanyDetailView extends StatelessWidget {
         : const SizedBox.shrink();
   }
 
-  Widget _eligibleBranches(
-      BuildContext context, DetailCompanyProfileModel companyProfile, double _width) {
+  Widget _eligibleBranches(BuildContext context,
+      DetailCompanyProfileModel companyProfile, double _width) {
     return Container(
       width: _width * 0.9,
       decoration: BoxDecoration(
@@ -300,7 +299,8 @@ class CompanyDetailView extends StatelessWidget {
                   child: Text(
                     val.name!,
                     overflow: TextOverflow.clip,
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface),
                   ),
                 ))
             .toList(),
@@ -308,8 +308,8 @@ class CompanyDetailView extends StatelessWidget {
     );
   }
 
-  Widget _description(
-      BuildContext context, DetailCompanyProfileModel companyProfile, double _width) {
+  Widget _description(BuildContext context,
+      DetailCompanyProfileModel companyProfile, double _width) {
     return SizedBox(
       width: _width * 0.9,
       child: Column(
@@ -319,15 +319,16 @@ class CompanyDetailView extends StatelessWidget {
           _sectionHeading("Description"),
           Text(
             companyProfile.company!.description!,
-            style: TextStyle(color: Color(0xFF666666)),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           )
         ],
       ),
     );
   }
 
-  Widget _header(
-      BuildContext context, CompanyDetailViewModel model, DetailCompanyProfileModel companyProfile, double _width) {
+  Widget _header(BuildContext context, CompanyDetailViewModel model,
+      DetailCompanyProfileModel companyProfile, double _width) {
     return SizedBox(
       width: _width * 0.9,
       child: Column(
@@ -335,15 +336,13 @@ class CompanyDetailView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            companyProfile.company!.name! +
-                " (" +
-                companyProfile.name! +
-                ")",
+            companyProfile.company!.name! + " (" + companyProfile.name! + ")",
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 23),
           ),
           Text(
             companyProfile.company!.sector!,
-            style: TextStyle(color: Color(0xFF666666)),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(
             height: 20,
@@ -367,8 +366,8 @@ class CompanyDetailView extends StatelessWidget {
     );
   }
 
-  Widget _applyButton(
-      BuildContext context, CompanyDetailViewModel model, DetailCompanyProfileModel companyProfile, double _width) {
+  Widget _applyButton(BuildContext context, CompanyDetailViewModel model,
+      DetailCompanyProfileModel companyProfile, double _width) {
     dynamic parentViewModel = args["parentViewModel"];
     dynamic profileModel = args["profileModel"];
     switch (companyProfile.profileStatus) {
@@ -380,7 +379,7 @@ class CompanyDetailView extends StatelessWidget {
               "Branch not Eligible",
               Icon(
                 Icons.highlight_off,
-                color: Colors.red,
+                color: Theme.of(context).colorScheme.error,
               )),
           onTap: () {
             showDialog(
@@ -408,7 +407,7 @@ class CompanyDetailView extends StatelessWidget {
               "Expired",
               Icon(
                 Icons.highlight_off,
-                color: Colors.red,
+                color: Theme.of(context).colorScheme.error,
               )),
           onTap: () {
             showDialog(
@@ -441,11 +440,12 @@ class CompanyDetailView extends StatelessWidget {
           onTap: () async {
             bool? _didApply = await showModalBottomSheet<bool>(
                 context: context,
-                builder: (context) => BottomModalApplySheet(profile: profileModel));
-              if (_didApply == true){
-                parentViewModel.refresh();
-                model.refreshDetails();
-              }
+                builder: (context) =>
+                    BottomModalApplySheet(profile: profileModel));
+            if (_didApply == true) {
+              parentViewModel.refresh();
+              model.refreshDetails();
+            }
           },
         );
       case 'withdrawable':
@@ -493,7 +493,7 @@ class CompanyDetailView extends StatelessWidget {
               "Locked",
               Icon(
                 Icons.lock,
-                color: Colors.grey,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               )),
           onTap: () {
             showDialog(
@@ -523,7 +523,8 @@ class CompanyDetailView extends StatelessWidget {
       padding: EdgeInsets.all(10),
       width: _width * 0.65,
       decoration: BoxDecoration(
-        color: Theme.of(context).primaryColor,
+        color: Theme.of(context).appBarTheme.backgroundColor ??
+            Theme.of(context).primaryColor,
         borderRadius: BorderRadius.all(Radius.circular(5)),
       ),
       child: Row(

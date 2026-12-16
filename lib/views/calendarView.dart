@@ -5,11 +5,11 @@ import 'package:jiffy/jiffy.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import 'baseView.dart';
-import '../resources/R.dart';
 import '../shared/hexColor.dart';
 import '../shared/loadingPage.dart';
 import '../viewmodels/CalendarViewModel.dart';
 import '../models/calendarEventModel.dart';
+import '../shared/notification_history_action.dart';
 
 class CalendarView extends StatefulWidget {
   final Map<String, dynamic>? args;
@@ -48,6 +48,7 @@ class _CalendarViewState extends State<CalendarView> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         title: Text("Calendar"),
+        actions: const [NotificationHistoryAction()],
         centerTitle: true,
       ),
       body: _calendarBody(context, model, _width),
@@ -56,9 +57,11 @@ class _CalendarViewState extends State<CalendarView> {
 
   Widget _calendarBody(
       BuildContext context, CalendarViewModel model, double _width) {
-    final LinkedHashMap events = LinkedHashMap<DateTime, List<CalendarEventModel>>(
-        equals: isSameDay, hashCode: getHashCode)
-      ..addAll(model.eventMap);
+    final colors = Theme.of(context).colorScheme;
+    final LinkedHashMap events =
+        LinkedHashMap<DateTime, List<CalendarEventModel>>(
+            equals: isSameDay, hashCode: getHashCode)
+          ..addAll(model.eventMap);
     return SingleChildScrollView(
       child: Column(
         children: <Widget>[
@@ -72,11 +75,13 @@ class _CalendarViewState extends State<CalendarView> {
             ),
             calendarStyle: CalendarStyle(
               todayDecoration: BoxDecoration(
-                color: Colors.deepOrangeAccent,
+                color: colors.secondary,
               ),
               selectedDecoration: BoxDecoration(
-                color: Theme.of(context).primaryColor,
+                color: colors.primary,
               ),
+              todayTextStyle: TextStyle(color: colors.onSecondary),
+              selectedTextStyle: TextStyle(color: colors.onPrimary),
             ),
             headerStyle: HeaderStyle(
               formatButtonShowsNext: false,
@@ -97,7 +102,7 @@ class _CalendarViewState extends State<CalendarView> {
             onPageChanged: (focusedDay) {
               _focusedDay = focusedDay;
             },
-            onFormatChanged: (format){
+            onFormatChanged: (format) {
               setState(() => _format = format);
             },
             calendarFormat: _format,
@@ -125,7 +130,7 @@ class _CalendarViewState extends State<CalendarView> {
                   child: Text(
                     'Upcoming Events',
                     style: TextStyle(
-                        color: R.textColPrimary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.bold,
                         fontSize: 20),
                   ),
@@ -158,7 +163,7 @@ class _CalendarViewState extends State<CalendarView> {
                   width: 10,
                   decoration: BoxDecoration(
                     color: (col == null || col == "")
-                        ? R.primaryCol
+                        ? Theme.of(context).colorScheme.primary
                         : HexColor(col),
                     shape: BoxShape.circle,
                   ),

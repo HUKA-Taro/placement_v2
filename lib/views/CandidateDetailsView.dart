@@ -9,6 +9,7 @@ import '../viewmodels/CandidateDetailsViewModel.dart';
 import 'baseView.dart';
 import '../services/notifications/custom_push_service.dart';
 import '../services/notifications/notification_settings.dart';
+import '../shared/notification_history_action.dart';
 
 class CandidateDetailsView extends StatelessWidget {
   const CandidateDetailsView({super.key});
@@ -31,6 +32,7 @@ class CandidateDetailsView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Profile"),
+        actions: const [NotificationHistoryAction()],
         centerTitle: true,
       ),
       body: ConstrainedBox(
@@ -104,61 +106,61 @@ class CandidateDetailsView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (CustomPushService.supported) ...[
-            _divider(),
+            _divider(context),
             ListTile(
               contentPadding: const EdgeInsets.fromLTRB(10, 5, 5, 5),
               leading: const Icon(Icons.notifications_outlined),
               title: Text(
                 'Notification settings',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => const NotificationSettings(),
               )),
             ),
           ],
-          _divider(),
+          _divider(context),
           ListTile(
             contentPadding: const EdgeInsets.fromLTRB(10, 5, 5, 5),
             leading: const Icon(Icons.brightness_6_outlined),
             title: const Text('Theme'),
-            subtitle: ValueListenableBuilder<ThemeMode>(
-              valueListenable: AppTheme.mode,
-              builder: (_, mode, __) => Text(_themeLabel(mode)),
-            ),
             onTap: () => _chooseTheme(context),
           ),
-          _divider(),
+          _divider(context),
           ListTile(
             contentPadding: EdgeInsets.fromLTRB(10, 5, 5, 5),
             leading: Icon(Icons.feedback_outlined),
             title: Text(
               "Feedback",
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             onTap: () async {
               await model.launchURL(Strings.FEEDBACK_LINK);
             },
           ),
-          _divider(),
+          _divider(context),
           ListTile(
             contentPadding: EdgeInsets.fromLTRB(10, 5, 5, 5),
             leading: Icon(Icons.info),
             title: Text(
               "About Us",
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             onTap: () {
               model.launchURL(Strings.ABOUT_US_LINK);
             },
           ),
-          _divider(),
+          _divider(context),
           ListTile(
             contentPadding: EdgeInsets.fromLTRB(10, 5, 5, 5),
             leading: Icon(Icons.exit_to_app),
             title: Text(
               "Log Out",
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             onTap: () async {
               showDialog(
@@ -186,7 +188,7 @@ class CandidateDetailsView extends StatelessWidget {
                       ));
             },
           ),
-          _divider(),
+          _divider(context),
           const ProfileAppUpdate(),
         ],
       ),
@@ -229,9 +231,9 @@ class CandidateDetailsView extends StatelessWidget {
     }
   }
 
-  Widget _divider() {
-    return const Divider(
-      color: Color(0xFFe6e6e6),
+  Widget _divider(BuildContext context) {
+    return Divider(
+      color: Theme.of(context).dividerColor,
       thickness: 1,
       indent: 10,
       height: 0,
@@ -262,7 +264,7 @@ class CandidateDetailsView extends StatelessWidget {
     return Container(
       width: _width * 0.9,
       decoration: BoxDecoration(
-          color: const Color.fromRGBO(115, 161, 253, 0.1),
+          color: Theme.of(context).colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(10)),
       padding: EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -273,15 +275,17 @@ class CandidateDetailsView extends StatelessWidget {
               padding: EdgeInsets.only(left: 20),
               child: Text(
                 heading,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 17),
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontSize: 17),
               ),
             ),
           ),
-          const Expanded(
+          Expanded(
             flex: 1,
             child: Icon(
               Icons.arrow_forward_ios,
-              color: Color(0xFF73A1FD),
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
         ],
@@ -298,27 +302,32 @@ class CandidateDetailsView extends StatelessWidget {
         children: <Widget>[
           Text(
             model.degreeName,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(
             height: 5,
           ),
           Text(
             model.departmentName,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(
             height: 10,
           ),
-          _statusRows(context, "Status: ", model.season + ", " + model.internshipStatus),
+          _statusRows(context, "Status: ",
+              model.season + ", " + model.internshipStatus),
           const SizedBox(
             height: 5,
           ),
-          _statusRows(context, "Pool A Credits: ", model.creditsPoolA.toString()),
+          _statusRows(
+              context, "Pool A Credits: ", model.creditsPoolA.toString()),
           const SizedBox(
             height: 5,
           ),
-          _statusRows(context, "Pool B Credits: ", model.creditsPoolB.toString()),
+          _statusRows(
+              context, "Pool B Credits: ", model.creditsPoolB.toString()),
         ],
       ),
     );
@@ -331,7 +340,9 @@ class CandidateDetailsView extends StatelessWidget {
       children: <Widget>[
         Text(
           heading,
-          style: TextStyle(fontSize: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: TextStyle(
+              fontSize: 17,
+              color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         Text(
           value,
@@ -353,8 +364,10 @@ class CandidateDetailsView extends StatelessWidget {
               Container(
                 width: 60,
                 height: 60,
-                decoration: const BoxDecoration(
-                    color: Color(0xFFE0E0E0), shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                    color:
+                        Theme.of(context).colorScheme.surfaceContainerHighest,
+                    shape: BoxShape.circle),
                 child: Icon(
                   Icons.account_circle,
                   size: 60,
@@ -362,17 +375,18 @@ class CandidateDetailsView extends StatelessWidget {
                 ),
               ),
               if (displayPicture != null)
-              CachedNetworkImage(
-                imageUrl: displayPicture,
-                placeholder: _imagePlaceHolder,
-                errorWidget: (context, url, error) => _imagePlaceHolder(context, url),
-                imageBuilder: (context, imageProvider) {
-                  return CircleAvatar(
-                    backgroundImage: imageProvider,
-                    radius: 30,
-                  );
-                },
-              ),
+                CachedNetworkImage(
+                  imageUrl: displayPicture,
+                  placeholder: _imagePlaceHolder,
+                  errorWidget: (context, url, error) =>
+                      _imagePlaceHolder(context, url),
+                  imageBuilder: (context, imageProvider) {
+                    return CircleAvatar(
+                      backgroundImage: imageProvider,
+                      radius: 30,
+                    );
+                  },
+                ),
             ],
           ),
           const SizedBox(
@@ -392,7 +406,7 @@ class CandidateDetailsView extends StatelessWidget {
   Widget _imagePlaceHolder(BuildContext context, String str) {
     return CircleAvatar(
       radius: 30,
-      backgroundColor: Colors.grey[300],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: Icon(
         Icons.account_circle,
         size: 60,

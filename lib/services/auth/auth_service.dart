@@ -17,20 +17,37 @@ class AuthService {
 
   factory AuthService() => _auth;
 
-  AuthService._internal() {
-    initState();
+  AuthService._internal();
+
+  Future<void> initState() => _ensureAuthBox();
+
+  Box<dynamic>? _box;
+  Future<void>? _boxOpening;
+  bool _hiveInitialized = false;
+  int _sessionGeneration = 0;
+
+  Future<void> _ensureAuthBox() {
+    if (_box?.isOpen == true) return Future<void>.value();
+    final opening = _boxOpening;
+    if (opening != null) return opening;
+
+    late final Future<void> attempt;
+    attempt = _openEncryptedBox().whenComplete(() {
+      if (identical(_boxOpening, attempt)) _boxOpening = null;
+    });
+    _boxOpening = attempt;
+    return attempt;
   }
 
-  Future<void> initState() async {
-    await _openEncryptedBox();
-  }
-
-  var _box;
   Future<int> signInWithEmailPassword(Map<String, String> data) async {
     var jsonData;
     try {
-      var res = await http.post(Uri.parse(EndPoints.HOST + EndPoints.LOGIN),
-          body: data);
+      // Invalidate refresh requests belonging to a previous account.
+      _sessionGeneration++;
+      await _ensureAuthBox();
+      var res = await http
+          .post(Uri.parse(EndPoints.HOST + EndPoints.LOGIN), body: data)
+          .timeout(const Duration(seconds: 15));
       debugLog("Login request returned status ${res.statusCode}");
       if (res.statusCode == 200) {
         jsonData = json.decode(res.body);
@@ -55,56 +72,75 @@ class AuthService {
   }
 
   Future<bool> _doRefreshToken() async {
-    var _jsonData;
-    String? _refresh = _box.get('refresh');
-    if (_refresh == null || _refresh.isEmpty) return false;
     try {
+      await _ensureAuthBox();
+      final refresh = _box?.get('refresh');
+      if (refresh is! String || refresh.isEmpty) return false;
+      final generation = _sessionGeneration;
+
       var _res = await http.post(
         Uri.parse(EndPoints.HOST + EndPoints.REFRESH),
-        body: {'refresh': _refresh},
-      );
+        body: {'refresh': refresh},
+      ).timeout(const Duration(seconds: 10));
       if (_res.statusCode == 200) {
-        _jsonData = json.decode(_res.body);
-        await _box.put('access', _jsonData['access']);
-        if (_jsonData['refresh'] != null &&
-            (_jsonData['refresh'] as String).isNotEmpty) {
-          await _box.put('refresh', _jsonData['refresh']);
+        final responseData = json.decode(_res.body);
+        if (generation != _sessionGeneration || _box?.get('refresh') != refresh) {
+          return false;
+        }
+        await _box?.put('access', responseData['access']);
+        if (responseData['refresh'] is String &&
+            (responseData['refresh'] as String).isNotEmpty) {
+          await _box?.put('refresh', responseData['refresh']);
         }
         return true;
       }
       // Only an explicit 401/403 means the refresh token itself is dead
       // (expired/blacklisted). Other non-200s (5xx, 429, ...) are server-side
       // trouble, not proof the session is invalid, so don't wipe it for those.
-      if (_res.statusCode == 401 || _res.statusCode == 403) {
+      if ((_res.statusCode == 401 || _res.statusCode == 403) &&
+          generation == _sessionGeneration &&
+          _box?.get('refresh') == refresh) {
         await logOut();
       }
       return false;
     } catch (e) {
       // Network/parse failure: the refresh token may still be valid, so don't
       // wipe the session over a transient error.
-      print(e.toString());
+      debugLog('Token refresh unavailable (${e.runtimeType})');
       return false;
     }
   }
 
   bool authStateListener() {
-    return !(_box.get('access', defaultValue: '') == '');
+    final box = _box;
+    if (box == null || !box.isOpen) return false;
+    final access = box.get('access', defaultValue: '');
+    return access is String && access.isNotEmpty;
+  }
+
+  Future<bool> hasStoredSession() async {
+    await _ensureAuthBox();
+    final access = _box?.get('access');
+    final refresh = _box?.get('refresh');
+    return (access is String && access.isNotEmpty) ||
+        (refresh is String && refresh.isNotEmpty);
   }
 
   Future<String?> getAccessToken() async {
-    if (_box == null) await initState();
+    await _ensureAuthBox();
     final access = _box?.get('access');
     return access is String && access.isNotEmpty ? access : null;
   }
 
   Future<DeviceRegistryIdentity?> loadDeviceRegistryIdentity() async {
-    if (_box == null) return null;
-    final enrollmentNumber = _box.get('registryEnrollmentNumber');
+    final box = _box;
+    if (box == null || !box.isOpen) return null;
+    final enrollmentNumber = box.get('registryEnrollmentNumber');
     if (enrollmentNumber is! String ||
         !RegExp(r'^\d{8}$').hasMatch(enrollmentNumber.trim())) {
       return null;
     }
-    var name = _box.get('registryName');
+    var name = box.get('registryName');
     if (name is! String || name.trim().isEmpty) {
       name = await _fetchRegistryName();
     }
@@ -116,7 +152,9 @@ class AuthService {
   }
 
   Future<String?> _fetchRegistryName() async {
-    final access = _box.get('access');
+    final box = _box;
+    if (box == null || !box.isOpen) return null;
+    final access = box.get('access');
     if (access is! String || access.isEmpty) return null;
     try {
       final response = await http.get(
@@ -133,7 +171,7 @@ class AuthService {
       final name = person['fullName'];
       if (name is! String || name.trim().isEmpty) return null;
       final normalized = name.trim();
-      await _box.put('registryName', normalized);
+      await box.put('registryName', normalized);
       return normalized;
     } catch (_) {
       return null;
@@ -141,12 +179,14 @@ class AuthService {
   }
 
   Future<void> recordDeviceSignIn(String enrollmentNumber) async {
-    if (_box == null) return;
-    final enrollment = enrollmentNumber.trim();
-    if (!RegExp(r'^\d{8}$').hasMatch(enrollment)) return;
     try {
-      await _box.put('registryEnrollmentNumber', enrollment);
-      await _box.delete('registryName');
+      await _ensureAuthBox();
+      final box = _box;
+      if (box == null || !box.isOpen) return;
+      final enrollment = enrollmentNumber.trim();
+      if (!RegExp(r'^\d{8}$').hasMatch(enrollment)) return;
+      await box.put('registryEnrollmentNumber', enrollment);
+      await box.delete('registryName');
       final identity = await loadDeviceRegistryIdentity();
       if (identity != null) {
         await DeviceRegistry.instance.signedIn(identity);
@@ -158,38 +198,55 @@ class AuthService {
 
   Future<void> reportDeviceActivityOpened() async {
     try {
+      if (!await hasStoredSession()) return;
       final identity = await loadDeviceRegistryIdentity();
-      await DeviceRegistry.instance.opened(identity);
+      await DeviceRegistry.instance
+          .opened(identity)
+          .timeout(const Duration(seconds: 3));
     } catch (_) {
       // Device activity reporting must not affect app startup or navigation.
     }
   }
 
-  dynamic logOut() async {
+  Future<bool> logOut() async {
+    // Cancel any refresh response already in flight before clearing credentials.
+    _sessionGeneration++;
+    await _ensureAuthBox();
     DeviceRegistry.instance.endSession();
     locator<GlobalCache>().clear();
-    await _box.delete('access');
-    await _box.delete('refresh');
-    await _box.delete('registryName');
-    await _box.delete('registryEnrollmentNumber');
+    final box = _box;
+    if (box == null || !box.isOpen) return true;
+    await box.delete('access');
+    await box.delete('refresh');
+    await box.delete('registryName');
+    await box.delete('registryEnrollmentNumber');
     return true;
   }
 
-  _encrypt(String access, String refresh) async {
-    await _box.put('access', access);
-    await _box.put('refresh', refresh);
+  Future<void> _encrypt(String access, String refresh) async {
+    await _ensureAuthBox();
+    final box = _box;
+    if (box == null || !box.isOpen) {
+      throw StateError('Authentication storage is unavailable');
+    }
+    await box.put('access', access);
+    await box.put('refresh', refresh);
   }
 
-  fetchHeaderProvider(String endpoint) async {
-    String _access = _box.get('access', defaultValue: '');
-    return {'Authorization': 'Bearer ' + _access};
+  Future<Map<String, String>> fetchHeaderProvider(String endpoint) async {
+    await _ensureAuthBox();
+    final access = _box?.get('access', defaultValue: '');
+    return {'Authorization': 'Bearer ${access is String ? access : ''}'};
   }
 
   Future<void> _openEncryptedBox() async {
     debugLog("initialising box");
-    await Hive.initFlutter();
-    await Hive.openBox(Strings.AUTH_BOX);
-    _box = Hive.box(Strings.AUTH_BOX);
-    await refreshToken();
+    if (!_hiveInitialized) {
+      await Hive.initFlutter();
+      _hiveInitialized = true;
+    }
+    _box = Hive.isBoxOpen(Strings.AUTH_BOX)
+        ? Hive.box<dynamic>(Strings.AUTH_BOX)
+        : await Hive.openBox<dynamic>(Strings.AUTH_BOX);
   }
 }
